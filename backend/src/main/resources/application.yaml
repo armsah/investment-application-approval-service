@@ -1,3 +1,36 @@
 spring:
-  application:
-    name: approval-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/investments}
+    username: ${DB_USER:investment}
+    password: ${DB_PASSWORD:local-db-password}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8085}
+
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+demo:
+  password: ${DEMO_PASSWORD:local-demo-password}
