@@ -1,48 +1,26 @@
 package com.investment.approval;
 
-import java.util.List;
-
 import org.springframework.data.domain.Sort;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.investment.approval.ApiModels.Reference;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import static com.investment.approval.ApiModels.*;
 
 @RestController
-@RequestMapping("/api/reference")
-@Transactional(readOnly = true)
-public class ReferenceController {
-
+@RequestMapping("/api/categories")
+class ReferenceController {
     private final CategoryRepository categories;
     private final CostCenterRepository centers;
-
-    public ReferenceController(
-            CategoryRepository categories,
-            CostCenterRepository centers) {
-
-        this.categories = categories;
-        this.centers = centers;
+    ReferenceController(CategoryRepository categories, CostCenterRepository centers) {
+        this.categories = categories; this.centers = centers;
     }
 
-    @GetMapping("/categories")
-    public List<Reference> categories() {
-
-        return categories.findAll(Sort.by("name"))
-            .stream()
-            .map(c -> new Reference(c.getId(), c.getName()))
-            .toList();
+    @GetMapping List<Reference> categories() {
+        return categories.findAll(Sort.by("name")).stream().map(c -> new Reference(c.id, c.name)).toList();
     }
 
-    @GetMapping("/cost-centers")
-    public List<Reference> costCenters(
-            @RequestParam Long categoryId) {
-
-        return centers.findByCategoryIdOrderByName(categoryId)
-            .stream()
-            .map(c -> new Reference(c.getId(), c.getName()))
-            .toList();
+    @GetMapping("/{id}/cost-centers")
+    List<Reference> centers(@PathVariable long id) {
+        if (!categories.existsById(id)) throw ApiErrors.notFound();
+        return centers.findByCategoryIdOrderByName(id).stream().map(c -> new Reference(c.id, c.name)).toList();
     }
 }
