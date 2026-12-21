@@ -1,0 +1,19 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=.12, nodesep=.42, ranksep=.38, dpi=180]
+ node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=13, margin=".17,.10", color="#6E8497", fillcolor="#F1F5F9", fontcolor="#18354B"]
+ edge [fontname="Liberation Sans", fontsize=11, color="#637A8A", fontcolor="#294B63", arrowsize=.75]
+ browser [label="Browser\nAngular requester / approver", fillcolor="#E3F1F8"]
+ proxy [label="Nginx / development proxy\nSame-origin /api requests"]
+ security [label="Spring Security\nSession authentication, roles, CSRF", fillcolor="#E3F1F8"]
+ controller [label="REST controllers\nDTOs, validation, API response"]
+ service [label="Transactional application service\nBusiness rules and final-status transition", fillcolor="#DDEFE9", color="#3D8878"]
+ repo [label="JPA repositories\nRead, write, row locking"]
+ event [label="FinalizedEvent\nAfter-commit listener",fillcolor="#DDEFE9"]
+ database [shape=cylinder,label="PostgreSQL\nFlyway schema"]
+ logs [label="Notification log\nFuture external adapter"]
+ browser -> proxy -> security -> controller -> service
+ service -> repo; service -> event [label=" publish"]
+ repo -> database; event -> logs
+ {rank=same; repo;event}
+ {rank=same;database;logs}
+}

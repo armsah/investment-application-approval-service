@@ -1,0 +1,22 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=.1, nodesep=.4, ranksep=.31, dpi=180]
+ node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=12, margin=".13,.08", color="#6E8497", fillcolor="#F1F5F9", fontcolor="#18354B"]
+ edge [fontname="Liberation Sans",fontsize=11,color="#637A8A",arrowsize=.7]
+ start [label="Create IA: validate inputs and category / cost center"]
+ pending [label="PENDING\nrequired = ceil(amount / 1000)",fillcolor="#FFF1C9"]
+ lock [label="Decision request -> authorize and lock IA row"]
+ valid [shape=diamond,label="Pending, not self,\nnot duplicate?"]
+ conflict [label="403 / 409\nRollback",fillcolor="#FBE7E7"]
+ choice [shape=diamond,label="Decision?"]
+ count [shape=diamond,label="Approvals\n>= required?"]
+ approved [label="APPROVED",fillcolor="#DDEFE9",color="#3D8878"]
+ rejected [label="REJECTED",fillcolor="#FBE7E7",color="#A45C5C"]
+ commit [label="Commit decision and status"]
+ event [label="After commit: emit final-status notification",fillcolor="#DDEFE9"]
+ start -> pending -> lock -> valid
+ valid -> conflict [label=" No"]; valid -> choice [label=" Yes; save"]
+ choice -> rejected [label=" Reject"]; choice -> count [label=" Approve"]
+ count -> approved [label=" Yes"]; count -> pending [label=" No; commit",constraint=false]
+ {rank=same;approved;rejected}
+ approved -> commit; rejected -> commit; commit -> event
+}

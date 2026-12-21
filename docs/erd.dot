@@ -1,0 +1,11 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=.1, nodesep=.6, ranksep=.48, dpi=180]
+ node [shape=box, style="rounded,filled", fillcolor="#F1F5F9",color="#6E8497",fontname="Liberation Sans",fontsize=13,fontcolor="#18354B",margin=".15,.12"]
+ edge [fontname="Liberation Sans",fontsize=12,color="#637A8A",arrowsize=.8]
+ cat [label="CATEGORY\nid (PK)\lname"]
+ cost [label="COST_CENTER\nid (PK)\lname\ncategory_id (FK)"]
+ app [label="INVESTMENT_APPLICATION\lid (PK), cost_center_id (FK)\ltitle, description\lamount, currency, requester\lrequired_approvers, status\lcreated_at\l"]
+ dec [label="DECISION\nid (PK), application_id (FK)\lapprover, decision_type\lcomment, created_at\lUNIQUE (application_id, approver)\l"]
+ {rank=same;cat;cost} {rank=same;app;dec}
+ cat -> cost [label=" 1 : many"]; cost -> app [label="1 : many"]; app -> dec [label=" 1 : many"]
+}
