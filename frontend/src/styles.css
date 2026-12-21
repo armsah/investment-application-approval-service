@@ -1,0 +1,302 @@
+:root {
+  font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+  color: #142c40;
+  background: #f4f6f9;
+  line-height: 1.55;
+  font-size: 15px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  background: #102e48;
+  color: #fff;
+  padding: 1rem max(1.5rem,calc((100vw - 1200px)/2));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand,.identity,.heading,.toolbar,.item-head,.actions,.pagination {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.mark {
+  background: #e2eef9;
+  color: #102e48;
+  border-radius: 8px;
+  padding: .3rem .5rem;
+}
+
+.role {
+  background: #ffffff20;
+  border-radius: 5px;
+  padding: .15rem .5rem;
+  font-size: .8rem;
+}
+
+main {
+  max-width: 1230px;
+  padding: 2rem 1.5rem;
+  margin: auto;
+}
+
+.heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+h1,h2,h3,p {
+  margin: 0 0 .75rem;
+}
+
+h1 {
+  font-size: 1.9rem;
+  letter-spacing: -.03em;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin-top: 1.5rem;
+}
+
+.heading p,.muted,.login p,small {
+  color: #5d7084;
+}
+
+button,input,textarea,select {
+  font: inherit;
+}
+
+button {
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #166c67;
+  color: white;
+  padding: .65rem .95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  color: #224158;
+  border-color: #cdd8e1;
+  background: white;
+}
+
+.danger {
+  background: #b23738;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #dfe5eb;
+  border-radius: 12px;
+  padding: 1.35rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+  box-shadow: 0 2px 8px #18324908;
+}
+
+.login {
+  max-width: 440px;
+  margin: 6vh auto;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+input,textarea,select {
+  min-width: 0;
+  width: 100%;
+  padding: .65rem;
+  border: 1px solid #b9c9d5;
+  border-radius: 6px;
+  color: #142c40;
+  background: white;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 0 1rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 1rem;
+}
+
+.toolbar {
+  flex-wrap: wrap;
+}
+
+.toolbar h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.inline {
+  flex-direction: row;
+  margin: 0;
+  align-items: center;
+  font-size: .85rem;
+}
+
+.item-head {
+  justify-content: space-between;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+}
+
+.list {
+  display: grid;
+  gap: .65rem;
+  margin: 1rem 0;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  width: 100%;
+  border: 1px solid #dbe3eb;
+  background: #fff;
+  color: #142c40;
+  text-align: left;
+  font-weight: 400;
+}
+
+.item.active,.item:hover {
+  border-color: #166c67;
+  background: #f1faf8;
+}
+
+.status {
+  border-radius: 100px;
+  padding: .15rem .5rem;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .025em;
+  background: #fef0ce;
+  color: #8a5907;
+}
+
+.status[data-status="APPROVED"] {
+  background: #d9f3e7;
+  color: #186340;
+}
+
+.status[data-status="REJECTED"] {
+  background: #fee4e4;
+  color: #9e2525;
+}
+
+.pagination {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: .85rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  gap: .5rem;
+}
+
+dt {
+  font-weight: 600;
+  color: #5d7084;
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.history {
+  border-top: 1px solid #e0e6eb;
+  padding: .75rem 0;
+  overflow-wrap: anywhere;
+}
+
+.history small {
+  display: block;
+}
+
+.message {
+  border: 1px solid;
+  padding: .75rem;
+  border-radius: 7px;
+  margin-bottom: 1rem;
+}
+
+.error {
+  background: #fff0f0;
+  color: #9e2525;
+}
+
+.success {
+  background: #eaf8f1;
+  color: #186340;
+}
+
+.detail p {
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid #75bddf;
+  outline-offset: 3px;
+}
+
+@media(max-width:850px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .login {
+    margin: 2vh auto;
+  }
+  main {
+    padding: 1rem;
+  }
+}

@@ -1,0 +1,93 @@
+<header><div class="brand"><span class="mark">IA</span> Investment Approvals</div>
+  @if (user) {
+    <div class="identity"><span>{{ user.username }}</span>
+      <span class="role">{{ approver ? 'Approver' : 'Requester' }}</span>
+      <button class="secondary" (click)="logout()" [disabled]="busy">Log out</button>
+    </div>
+  }
+</header>
+<main>
+  @if (error) { <div role="alert" class="message error">{{error}}</div> }
+  @if (notice) { <div role="status" class="message success">{{notice}}</div> }
+  @if (!ready) {
+    <p>Loading workspace…</p>
+  } @else if (!user) {
+    <section class="panel login">
+      <h1>Sign in</h1><p>Access your investment applications and approval queue.</p>
+      <form (ngSubmit)="login()" #loginForm="ngForm">
+        <label>Username<input name="username" [(ngModel)]="username" required autocomplete="username"></label>
+        <label>Password<input name="password" [(ngModel)]="password" type="password" required autocomplete="current-password"></label>
+        <button type="submit" [disabled]="busy || loginForm.invalid">Sign in</button>
+      </form>
+    </section>
+  } @else {
+    <div class="heading"><div><h1>{{approver ? 'Approval queue' : 'My applications'}}</h1>
+      <p>Review investment requests and track their status.</p></div>
+      @if (requester) { <button (click)="showCreate = !showCreate" [disabled]="busy">{{showCreate ? 'Close form' : 'New application'}}</button> }
+    </div>
+    @if (showCreate && requester) {
+      <section class="panel">
+        <h2>New investment application</h2>
+        <form #iaForm="ngForm" (ngSubmit)="create()">
+          <label>Title<input name="title" [(ngModel)]="form.title" required maxlength="150"></label>
+          <label>Description<textarea name="description" [(ngModel)]="form.description" required maxlength="2000" rows="3"></textarea></label>
+          <div class="fields">
+            <label>Amount<input name="amount" type="number" [(ngModel)]="form.amount" min="0.01" max="9999999999.99" step="0.01" required></label>
+            <label>Currency<select name="currency" [(ngModel)]="form.currency" required><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+            <label>Category<select name="category" [(ngModel)]="form.categoryId" (ngModelChange)="changeCategory()" required [disabled]="busy">
+              <option [ngValue]="null">Select category</option>
+              @for(c of categories; track c.id){<option [ngValue]="c.id">{{c.name}}</option>}
+            </select></label>
+            <label>Cost center<select name="center" [(ngModel)]="form.costCenterId" required [disabled]="busy || !form.categoryId">
+              <option [ngValue]="null">Select cost center</option>
+              @for(c of centers; track c.id){<option [ngValue]="c.id">{{c.name}}</option>}
+            </select></label>
+          </div>
+          <button type="submit" [disabled]="busy || iaForm.invalid || !form.costCenterId">Submit application</button>
+        </form>
+      </section>
+    }
+    <div class="workspace">
+      <section class="panel">
+        <div class="toolbar"><h2>Applications</h2>
+          <label class="inline">Status<select [(ngModel)]="filter" (ngModelChange)="refresh(true)" [disabled]="busy">
+            <option value="">All statuses</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option>
+          </select></label><button class="secondary" (click)="refresh()" [disabled]="busy">Refresh</button>
+        </div>
+        <div class="list">
+          @for (ia of result?.content ?? []; track ia.id) {
+            <button type="button" class="item" [class.active]="selected?.id === ia.id" (click)="open(ia.id)" [disabled]="busy">
+              <span class="item-head"><strong>{{ia.title}}</strong><span class="status" [attr.data-status]="ia.status">{{ia.status}}</span></span>
+              <span class="muted">{{ia.amount | currency:ia.currency}} · {{ia.requester}}</span>
+              <span>{{ia.approvalCount}} / {{ia.requiredApprovers}} approvals</span>
+            </button>
+          } @empty { <p class="muted">No applications found.</p> }
+        </div>
+        <div class="pagination"><button class="secondary" (click)="move(-1)" [disabled]="busy || page === 0">Previous</button>
+          <span>Page {{page + 1}} of {{(result?.totalPages || 1)}}</span>
+          <button class="secondary" (click)="move(1)" [disabled]="busy || page + 1 >= (result?.totalPages ?? 0)">Next</button></div>
+      </section>
+      <section class="panel detail">
+        @if (selected; as ia) {
+          <div class="item-head"><h2>{{ia.title}}</h2><span class="status" [attr.data-status]="ia.status">{{ia.status}}</span></div>
+          <p>{{ia.description}}</p>
+          <dl><dt>Amount</dt><dd>{{ia.amount | currency:ia.currency}}</dd>
+            <dt>Requester</dt><dd>{{ia.requester}}</dd><dt>Category</dt><dd>{{ia.category.name}}</dd>
+            <dt>Cost center</dt><dd>{{ia.costCenter.name}}</dd><dt>Approvals</dt><dd>{{ia.approvalCount}} / {{ia.requiredApprovers}}</dd>
+            <dt>Created</dt><dd>{{ia.createdAt | date:'medium'}}</dd></dl>
+          @if (mayDecide) {
+            <label>Optional comment<textarea [(ngModel)]="comment" maxlength="1000" rows="3"></textarea></label>
+            <div class="actions"><button (click)="decide('APPROVE')" [disabled]="busy">Approve</button>
+              <button class="danger" (click)="decide('REJECT')" [disabled]="busy">Reject</button></div>
+          }
+          <h3>Decision history</h3>
+          @for(d of ia.decisions; track d.id) {
+            <div class="history"><strong>{{d.decision}} — {{d.approver}}</strong><small>{{d.createdAt | date:'medium'}}</small>
+              @if(d.comment){<p>{{d.comment}}</p>}
+            </div>
+          } @empty { <p class="muted">No decisions recorded.</p> }
+        } @else { <h2>Application details</h2><p class="muted">Select an application to view its history.</p> }
+      </section>
+    </div>
+  }
+</main>
