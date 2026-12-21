@@ -1,23 +1,40 @@
 services:
   db:
     image: postgres:17-alpine
-
     environment:
       POSTGRES_DB: investments
       POSTGRES_USER: investment
       POSTGRES_PASSWORD: ${DB_PASSWORD:-local-db-password}
-
     ports:
       - "127.0.0.1:5434:5432"
-
     volumes:
       - investment-data:/var/lib/postgresql/data
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U investment -d investments"]
       interval: 3s
       timeout: 3s
       retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/investments
+      DB_USER: investment
+      DB_PASSWORD: ${DB_PASSWORD:-local-db-password}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-local-demo-password}
+      SERVER_PORT: 8080
+    ports:
+      - "127.0.0.1:8085:8080"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:4201:80"
 
 volumes:
   investment-data:
