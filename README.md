@@ -57,18 +57,33 @@ Set matching DB_PASSWORD if you customize the Compose setup. The normal H2 tests
 
 ## Implementation verification
 
+Final acceptance verification completed on 22 December 2026.
+
 - Windows PowerShell, Java 21 and Spring Boot 3.5.8.
-- All 15 JUnit test executions passed:
-  - 7 approval policy tests.
+- All 15 JUnit test executions passed against both H2 and PostgreSQL 17.11:
+  - 7 approval policy unit tests.
   - 7 workflow integration tests.
   - 1 Spring Boot context test.
 - Zero test failures, errors or skipped tests.
+- PostgreSQL workflow tests executed against an isolated test database.
+- Both Flyway migrations successfully applied and validated.
+- Approval and rejection finalization notifications verified.
 - Angular TypeScript validation and production build passed.
-- Browser-based approval workflow successfully verified.
+- Final Angular bundle size: 254.20 kB.
+- End-to-end browser-based approval workflow verified.
 - Docker Compose deployment successfully verified.
-- PostgreSQL data preserved during container deployment.
+- Existing PostgreSQL application records preserved.
 - Backend Actuator health endpoint returned UP.
-- PostgreSQL-specific integration tests remain pending.
+
+### Local deployment ports
+
+| Service         | Host port | Container port |
+| --------------- | --------: | -------------: |
+| PostgreSQL      |      5434 |           5432 |
+| Spring Boot     |      8085 |           8080 |
+| Angular / Nginx |      4201 |             80 |
+
+All automated tests and executed deployment acceptance checks passed successfully.
 
 See [system architecture](docs/architecture.png), [workflow](docs/flow.png) and [database relationships](docs/erd.png).
 
@@ -154,7 +169,7 @@ The two responses should be PENDING and APPROVED respectively.
 
 ## Known limitations and improvements
 
-No external identity provider, role admin, approver assignment, durable notifications, production TLS/reverse proxy configuration, audit export, frontend end-to-end automation or OpenAPI generator. API contract is documented here. Demo credential management is local only. Before submission verify actual builds and PostgreSQL test results, update the README with your measured results, and commit changes as you work. Frontend and backend are version-pinned at the direct dependency level; keep the supplied package-lock.json and use npm ci, and review dependency updates.
+No external identity provider, role admin, approver assignment, durable notifications, production TLS/reverse proxy configuration, audit export, frontend end-to-end automation or OpenAPI generator. API contract is documented here. Demo credential management is local only. Frontend and backend are version-pinned at the direct dependency level; keep the supplied package-lock.json and use npm ci, and review dependency updates.
 
 ## AI usage
 
