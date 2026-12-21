@@ -51,4 +51,29 @@ public class InvestmentApplication {
     Instant createdAt;
 
     protected InvestmentApplication() {}
+
+    InvestmentApplication(ApiModels.CreateApplication input,
+                          CostCenter center,
+                          String requester) {
+        this.title = input.title().strip();
+        this.description = input.description().strip();
+        this.amount = input.amount();
+        this.currency = input.currency();
+        this.requester = requester;
+        this.costCenter = center;
+        this.requiredApprovers =
+            ApprovalPolicy.requiredApprovers(input.amount());
+        this.status = Status.PENDING;
+        this.createdAt = Instant.now();
+    }
+
+    void apply(DecisionType decision, long approvals) {
+        if (status != Status.PENDING)
+            throw ApiErrors.conflict("Application is already finalized");
+
+        if (decision == DecisionType.REJECT)
+            status = Status.REJECTED;
+        else if (approvals >= requiredApprovers)
+            status = Status.APPROVED;
+    }
 }

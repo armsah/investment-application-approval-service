@@ -45,4 +45,14 @@ public class Decision {
     Instant createdAt;
 
     protected Decision() {}
+
+    Decision(InvestmentApplication ia,
+             String approver,
+             ApiModels.MakeDecision input) {
+        this.application = ia;
+        this.approver = approver;
+        this.decisionType = input.decision();
+        this.comment = input.comment();
+        this.createdAt = Instant.now();
+    }
 }
