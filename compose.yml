@@ -36,5 +36,16 @@ services:
     ports:
       - "127.0.0.1:4201:80"
 
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:9091:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
 volumes:
   investment-data:
+  prometheus-data:
