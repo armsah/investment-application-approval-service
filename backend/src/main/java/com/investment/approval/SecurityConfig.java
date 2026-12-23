@@ -65,6 +65,8 @@ class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,
                     "/api/applications/*/decisions")
                     .hasRole("APPROVER")
+                .requestMatchers(HttpMethod.GET, "/actuator/prometheus")
+                    .permitAll()
                 .requestMatchers("/api/**")
                     .hasAnyRole("REQUESTER", "APPROVER")
                 .anyRequest().denyAll())

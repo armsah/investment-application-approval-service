@@ -27,10 +27,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,prometheus
   endpoint:
     health:
       show-details: never
+  metrics:
+    tags:
+      application: investment-approval-service
 
 demo:
   password: ${DEMO_PASSWORD:local-demo-password}
