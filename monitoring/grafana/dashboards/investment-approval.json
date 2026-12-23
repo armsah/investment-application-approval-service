@@ -4,7 +4,7 @@
   "tags": ["spring-boot", "investment", "observability"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "15s",
   "editable": false,
   "time": {
@@ -69,7 +69,10 @@
         }
       ],
       "fieldConfig": {
-        "defaults": {"unit": "s"},
+        "defaults": {
+          "unit": "s",
+          "color": {"mode": "fixed", "fixedColor": "green"}
+        },
         "overrides": []
       }
     },
@@ -175,6 +178,120 @@
           "refId": "A"
         }
       ]
+    },
+    {
+      "id": 10,
+      "title": "Submitted Applications",
+      "description": "Applications submitted since backend startup.",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 29},
+      "targets": [
+        {
+          "expr": "investment_applications_submitted_total{job=\"investment-approval-service\"}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {"mode": "fixed", "fixedColor": "blue"}
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Approved Applications",
+      "description": "Applications approved since backend startup.",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 29},
+      "targets": [
+        {
+          "expr": "investment_applications_approved_total{job=\"investment-approval-service\"}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {"mode": "fixed", "fixedColor": "green"}
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "title": "Rejected Applications",
+      "description": "Applications rejected since backend startup.",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 29},
+      "targets": [
+        {
+          "expr": "investment_applications_rejected_total{job=\"investment-approval-service\"}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {"mode": "fixed", "fixedColor": "orange"}
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "title": "Recorded Decisions",
+      "description": "Approval and rejection decisions recorded since backend startup.",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 6, "w": 6, "x": 18, "y": 29},
+      "targets": [
+        {
+          "expr": "investment_decisions_recorded_total{job=\"investment-approval-service\"}",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {"mode": "fixed", "fixedColor": "purple"}
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "title": "Average Application Processing Time",
+      "description": "Average time from application submission to finalization, including human approval waiting time.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 35},
+      "targets": [
+        {
+          "expr": "investment_applications_processing_seconds_sum{job=\"investment-approval-service\"} / (investment_applications_processing_seconds_count{job=\"investment-approval-service\"} > 0)",
+          "legendFormat": "Average processing time",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2
+        },
+        "overrides": []
+      }
     }
   ]
 }

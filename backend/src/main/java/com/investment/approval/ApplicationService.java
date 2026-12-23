@@ -53,6 +53,9 @@ public class ApplicationService {
 
         var ia = applications.save(
             new InvestmentApplication(input, center, user.getName()));
+        
+        events.publishEvent(
+            new BusinessMetrics.SubmittedEvent());
 
         return view(ia, true);
     }
@@ -81,16 +84,27 @@ public class ApplicationService {
         decisions.saveAndFlush(
             new Decision(ia, user.getName(), input));
 
+        events.publishEvent(
+            new BusinessMetrics.DecisionRecordedEvent());
+
         long approvals =
             decisions.countByApplicationIdAndDecisionType(
                 id, DecisionType.APPROVE);
 
         ia.apply(input.decision(), approvals);
 
-        if (ia.status != Status.PENDING)
+        if (ia.status != Status.PENDING) {
+
+            Instant finalizedAt = Instant.now();
+
             events.publishEvent(
                 new FinalizedEvent(
-                    id, ia.requester, ia.status, Instant.now()));
+                    id, ia.requester, ia.status, finalizedAt));
+
+            events.publishEvent(
+                new BusinessMetrics.ProcessingCompletedEvent(
+                    ia.createdAt, finalizedAt));
+        }
 
         return view(ia, true);
     }
