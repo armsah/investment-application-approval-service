@@ -53,7 +53,7 @@ public class ApplicationService {
 
         var ia = applications.save(
             new InvestmentApplication(input, center, user.getName()));
-        
+
         events.publishEvent(
             new BusinessMetrics.SubmittedEvent());
 

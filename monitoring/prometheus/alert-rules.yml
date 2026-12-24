@@ -1,0 +1,58 @@
+groups:
+  - name: investment-approval-alerts
+    rules:
+      - alert: InvestmentApprovalServiceDown
+        expr: up{job="investment-approval-service"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Investment Approval Service is down"
+          description: "Prometheus cannot scrape the backend for more than one minute."
+
+      - alert: HighProcessCpuUsage
+        expr: process_cpu_usage{job="investment-approval-service"} > 0.8
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High backend CPU usage"
+          description: "Backend process CPU usage exceeds 80%."
+
+      - alert: HighJvmHeapUsage
+        expr: |
+          sum(jvm_memory_used_bytes{job="investment-approval-service",area="heap"})
+          /
+          sum(jvm_memory_max_bytes{job="investment-approval-service",area="heap"} > 0)
+          > 0.85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM heap usage"
+          description: "JVM heap usage exceeds 85% of reported maximum capacity."
+
+      - alert: DatabaseConnectionPoolExhausted
+        expr: |
+          hikaricp_connections_active{job="investment-approval-service"}
+          >=
+          hikaricp_connections_max{job="investment-approval-service"}
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database connection pool exhausted"
+          description: "All database connections in the pool are in use."
+
+      - alert: HighHttpServerErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="investment-approval-service",status=~"5..",uri!~"/actuator.*"}[5m]))
+          /
+          sum(rate(http_server_requests_seconds_count{job="investment-approval-service",uri!~"/actuator.*"}[5m]))
+          > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP server error rate"
+          description: "More than 5% of HTTP requests return server errors."
