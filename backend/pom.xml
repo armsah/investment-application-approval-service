@@ -16,7 +16,7 @@
 
     <groupId>com.investment</groupId>
     <artifactId>approval-service</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0.0</version>
 
     <name>Investment Application Approval Service</name>
 

@@ -7,7 +7,7 @@ RUN mvn -B -DskipTests package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/approval-service-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build /app/target/approval-service-1.0.0.jar app.jar
 USER 10001
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

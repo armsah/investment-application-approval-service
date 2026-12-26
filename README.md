@@ -1,57 +1,33 @@
 # Investment Application Approval Service
 
+**Version: 1.0.0**
+
 A Spring Boot / Angular modular monolith that manages investment applications, approval workflows, immutable decisions, and operational and business monitoring.
 
 The application is intended for local evaluation and demonstration, not public production deployment.
 
 ## Technology Stack
 
-| Component                   | Technology                                    |
-| --------------------------- | --------------------------------------------- |
-| Backend                     | Java 21, Spring Boot 3.5.8                    |
-| Frontend                    | Angular, TypeScript                           |
-| Database                    | PostgreSQL 17                                 |
-| Persistence                 | Spring Data JPA, Hibernate                    |
-| Database migrations         | Flyway                                        |
-| Authentication              | Spring Security, session-based authentication |
-| Authorization               | Role-based access control                     |
-| Backend testing             | JUnit, Mockito, Spring Boot Test              |
-| Test databases              | H2, PostgreSQL                                |
-| Build tools                 | Maven Wrapper, npm                            |
-| Application instrumentation | Micrometer                                    |
-| Metrics exposure            | Spring Boot Actuator                          |
-| Monitoring                  | Prometheus 3.5.0                              |
-| Visualization               | Grafana 12.1.1                                |
-| Containerization            | Docker, Docker Compose                        |
-| Frontend web server         | Nginx                                         |
-| Version control             | Git, GitHub                                   |
-
-## Features
-
-- Investment application submission and tracking.
-- Requester and approver roles.
-- Session-based authentication and authorization.
-- CSRF protection.
-- Category and cost center reference data.
-- Amount-based approval thresholds.
-- Multiple distinct approver support.
-- Immediate rejection workflow.
-- Immutable decision history.
-- Transactional decision processing.
-- Pessimistic database locking.
-- Duplicate decision prevention.
-- Application filtering and pagination.
-- Request validation and structured error responses.
-- Transactional finalization events.
-- PostgreSQL database migrations.
-- Angular user interface.
-- Docker Compose deployment.
-- Application health monitoring.
-- JVM, CPU, HTTP and database connection pool monitoring.
-- Custom investment approval business metrics.
-- Automatically provisioned Grafana dashboard.
-- Prometheus alerting rules.
-- Persistent database and monitoring volumes.
+| Component           | Technology                       |
+| ------------------- | -------------------------------- |
+| Backend             | Java 21, Spring Boot 3.5.8       |
+| Frontend            | Angular 20.3.36, TypeScript      |
+| Angular CLI         | 20.3.43                          |
+| Database            | PostgreSQL 17                    |
+| Persistence         | Spring Data JPA, Hibernate       |
+| Database migrations | Flyway                           |
+| Authentication      | Spring Security                  |
+| Authorization       | Role-based access control        |
+| Testing             | JUnit, Mockito, Spring Boot Test |
+| Test databases      | H2, PostgreSQL                   |
+| Build tools         | Maven Wrapper, npm               |
+| Instrumentation     | Micrometer                       |
+| Metrics exposure    | Spring Boot Actuator             |
+| Monitoring          | Prometheus 3.5.0                 |
+| Visualization       | Grafana 12.1.1                   |
+| Containerization    | Docker, Docker Compose           |
+| Frontend web server | Nginx                            |
+| Version control     | Git, GitHub                      |
 
 ## Quick Start (Windows PowerShell)
 
@@ -73,7 +49,7 @@ Wait for the backend health endpoint to return `UP`:
 
 http://localhost:8085/actuator/health
 
-All demo application accounts use `local-demo-password` unless the `DEMO_PASSWORD` environment variable is set.
+All demo application accounts use `local-demo-password` unless `DEMO_PASSWORD` is configured.
 
 ### Demo Accounts
 
@@ -92,15 +68,15 @@ All demo application accounts use `local-demo-password` unless the `DEMO_PASSWOR
 2. Create an investment application with an amount of EUR 1,000.01.
 3. Select a category and corresponding cost center.
 4. Submit the application.
-5. Log out.
-6. Log in as `approver1` and approve the application.
+5. Log out and log in as `approver1`.
+6. Approve the application.
 7. Verify that the application remains PENDING.
 8. Log out and log in as `approver2`.
 9. Approve the application.
 10. Verify that the application becomes APPROVED.
 11. Inspect the decision history.
 
-View backend finalization events:
+View the finalization event:
 
 ```powershell
 docker compose logs backend
@@ -125,37 +101,37 @@ docker compose down -v
 The application follows a modular monolith architecture with separate frontend, backend, database and monitoring components.
 
 ```text
-                      User Browser
-                           |
-                           v
-                    Angular / Nginx
-                           |
-                           v
-                  Spring Boot Backend
-                           |
-            +--------------+--------------+
-            |                             |
-            v                             v
-       PostgreSQL                 Actuator / Micrometer
-                                          |
-                                          v
-                                      Prometheus
-                                          |
-                                          v
-                                        Grafana
+                    User Browser
+                         |
+                         v
+                  Angular / Nginx
+                         |
+                         v
+                Spring Boot Backend
+                         |
+          +--------------+--------------+
+          |                             |
+          v                             v
+     PostgreSQL                 Actuator / Micrometer
+                                        ^
+                                        |
+                                  Prometheus
+                                        ^
+                                        |
+                                     Grafana
 ```
 
-The backend contains the application domain model, REST controllers, application services, repositories, security configuration, transactional event listeners and business metric instrumentation.
+Prometheus scrapes metrics exposed by Spring Boot Actuator. Grafana queries Prometheus to visualize operational and business metrics.
 
 Architecture diagrams:
 
-- [Original application architecture](docs/architecture.png)
+- [System architecture](docs/architecture.png)
 - [Investment approval workflow](docs/flow.png)
 - [Database relationships](docs/erd.png)
 
-The original diagrams describe the core application. The monitoring extension is represented in the architecture overview above and the observability section below.
+The original diagrams describe the core application. The monitoring extension is represented in the architecture overview above.
 
-## Local Deployment Ports
+### Local Deployment Ports
 
 All published Docker Compose service ports are bound to the local loopback interface.
 
@@ -169,22 +145,21 @@ All published Docker Compose service ports are bound to the local loopback inter
 
 ### Service Endpoints
 
-| Service              | Local endpoint                              |
-| -------------------- | ------------------------------------------- |
-| Angular frontend     | http://localhost:4201                       |
-| Spring Boot API base | http://localhost:8085                       |
-| Backend health       | http://localhost:8085/actuator/health       |
-| Prometheus metrics   | http://localhost:8085/actuator/prometheus   |
-| PostgreSQL           | localhost:5434                              |
-| Prometheus           | http://localhost:9091                       |
-| Prometheus targets   | http://localhost:9091/targets               |
-| Prometheus alerts    | http://localhost:9091/alerts                |
-| Grafana              | http://localhost:3001                       |
-| Grafana dashboard    | http://localhost:3001/d/investment-approval |
+| Service            | Local endpoint                            |
+| ------------------ | ----------------------------------------- |
+| Angular frontend   | http://localhost:4201                     |
+| Spring Boot API    | http://localhost:8085                     |
+| Backend health     | http://localhost:8085/actuator/health     |
+| Backend metrics    | http://localhost:8085/actuator/prometheus |
+| PostgreSQL         | localhost:5434                            |
+| Prometheus         | http://localhost:9091                     |
+| Prometheus targets | http://localhost:9091/targets             |
+| Prometheus alerts  | http://localhost:9091/alerts              |
+| Grafana            | http://localhost:3001                     |
 
 PostgreSQL uses its native database protocol and is not an HTTP website.
 
-The Spring Boot root endpoint is not a public application page. Use the Angular frontend, documented API endpoints or Actuator health endpoint.
+The Spring Boot root endpoint is not a public application page.
 
 ## Develop and Test Without Building Containers
 
@@ -214,7 +189,7 @@ cd backend
 
 .\mvnw.cmd clean test
 
-.\mvnw.cmd clean spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 
 The backend runs on port 8085.
@@ -255,32 +230,41 @@ cd backend
 .\mvnw.cmd clean test
 ```
 
-The test profile uses H2 by default and applies the same Flyway migrations.
+The test profile uses H2 by default and applies the same Flyway migrations as PostgreSQL.
 
 ### Run Backend Tests Against PostgreSQL
 
 Use a separate disposable PostgreSQL test database.
 
-Warning: the workflow integration tests delete application and decision records. Never point the test configuration at the live `investments` database.
+**Warning:** The workflow integration tests delete application and decision records. Never point the test configuration at the live `investments` database.
 
-From the repository root, create the test database once:
+From the repository root:
 
 ```powershell
-docker compose up -d db
-
-docker compose exec db createdb -U investment investment_test
+docker run --name ia-release-test17 `
+    -e POSTGRES_DB=investment_test `
+    -e POSTGRES_USER=investment `
+    -e POSTGRES_PASSWORD=test-password `
+    -p 127.0.0.1:5544:5432 `
+    -d postgres:17-alpine
 ```
 
-If the database already exists, skip the creation command.
+Check database readiness:
+
+```powershell
+docker exec ia-release-test17 pg_isready -U investment -d investment_test
+```
+
+Wait until PostgreSQL reports `accepting connections`.
 
 Run the tests:
 
 ```powershell
 cd backend
 
-$env:TEST_DB_URL = "jdbc:postgresql://localhost:5434/investment_test"
+$env:TEST_DB_URL = "jdbc:postgresql://localhost:5544/investment_test"
 $env:TEST_DB_USER = "investment"
-$env:TEST_DB_PASSWORD = "local-db-password"
+$env:TEST_DB_PASSWORD = "test-password"
 
 try {
     .\mvnw.cmd clean test
@@ -290,7 +274,11 @@ finally {
 }
 ```
 
-Set matching credentials if the database password has been customized.
+Remove the disposable test container and its anonymous volume:
+
+```powershell
+docker rm -f -v ia-release-test17
+```
 
 PostgreSQL integration testing is important because H2 is not a substitute for PostgreSQL locking semantics.
 
@@ -308,121 +296,121 @@ npx tsc --noEmit -p tsconfig.json
 npm run build
 ```
 
-## Business Rules
+### Build the Backend Release
 
-### Approval Thresholds
+From the repository root:
 
-Every started 1,000 currency units requires one distinct approver.
+```powershell
+cd backend
 
-| Investment amount | Required approvals |
-| ----------------: | -----------------: |
-|              0.01 |                  1 |
-|            500.00 |                  1 |
-|          1,000.00 |                  1 |
-|          1,000.01 |                  2 |
-|          2,000.00 |                  2 |
-|          2,000.01 |                  3 |
-|          3,000.01 |                  4 |
-|          4,000.01 |                  5 |
-
-The approval threshold is calculated when an application is created and persisted with the application.
-
-Supported currencies:
-
-- EUR
-- USD
-- GBP
-
-Amounts are compared as entered. Foreign exchange conversion is not implemented.
-
-### Application Status
-
-| Status   | Description                                            |
-| -------- | ------------------------------------------------------ |
-| PENDING  | Application is awaiting sufficient approvals           |
-| APPROVED | Required number of distinct approvals has been reached |
-| REJECTED | An authorized approver has rejected the application    |
-
-### Decision Rules
-
-- Only authorized approvers can submit decisions.
-- An approver cannot decide their own application.
-- Each approver can submit only one decision per application.
-- Approval decisions accumulate until the required threshold is reached.
-- Any rejection immediately finalizes a pending application as REJECTED.
-- Finalized applications cannot receive additional decisions.
-- Decisions are immutable.
-- Concurrent decisions are processed using transactional pessimistic locking.
-- A database uniqueness constraint independently prevents duplicate decisions.
-
-The demo contains four approver accounts. Applications requiring more than four distinct approvals cannot reach APPROVED status using the supplied demo accounts alone.
-
-## Database Design
-
-The PostgreSQL schema is managed using Flyway migrations.
-
-| Table                  | Purpose                                    |
-| ---------------------- | ------------------------------------------ |
-| category               | Investment categories                      |
-| cost_center            | Cost centers associated with categories    |
-| investment_application | Investment requests and approval status    |
-| decision               | Immutable approval and rejection decisions |
-| flyway_schema_history  | Database migration history                 |
-
-### Database Migrations
-
-```text
-backend/src/main/resources/db/migration/
-├── V1__schema.sql
-└── V2__reference_data.sql
+.\mvnw.cmd clean verify
 ```
 
-- `V1__schema.sql`: Creates the database schema, constraints and indexes.
-- `V2__reference_data.sql`: Inserts initial categories and cost centers.
+Generated executable artifact:
 
-### Reference Data
+```text
+backend/target/approval-service-1.0.0.jar
+```
 
-| Category   | Cost center    |
-| ---------- | -------------- |
-| IT         | Infrastructure |
-| IT         | Software       |
-| Operations | Facilities     |
-| People     | Training       |
+## Implementation Verification
 
-Hibernate validates the database schema instead of generating it automatically.
+Final release verification was completed on 26 December 2026 using Windows PowerShell, Java 21 and Docker Desktop.
 
-## REST API
+### Backend Test Results
+
+The automated test suite contains 16 JUnit test executions.
+
+| Test category              | Executions |
+| -------------------------- | ---------: |
+| Approval policy unit tests |          7 |
+| Workflow integration tests |          7 |
+| Spring Boot context test   |          1 |
+| Business metrics unit test |          1 |
+| Total                      |         16 |
+
+Verified results:
+
+| Test environment | Passed | Failures | Errors | Skipped |
+| ---------------- | -----: | -------: | -----: | ------: |
+| H2               |     16 |        0 |      0 |       0 |
+| PostgreSQL 16.16 |     16 |        0 |      0 |       0 |
+| PostgreSQL 17.11 |     16 |        0 |      0 |       0 |
+
+The PostgreSQL 16 tests were completed before the Maven version change. H2 and PostgreSQL 17 tests were repeated after changing the backend version to 1.0.0.
+
+Both Flyway migrations were successfully validated and applied.
+
+The business metrics unit test uses a SimpleMeterRegistry to verify counters and processing duration recording.
+
+### Core Application Verification
+
+- Java 21 compilation successful.
+- Spring Boot 3.5.8 verified.
+- Approval policy boundary conditions verified.
+- Approval and rejection workflows verified.
+- Authentication and authorization tests passed.
+- CSRF protection tests passed.
+- Requester ownership restrictions verified.
+- Duplicate decision prevention verified.
+- Concurrent decision processing verified.
+- Transactional finalization events verified.
+- PostgreSQL integration tests passed.
+- Angular TypeScript validation passed.
+- Angular production build passed.
+- Browser-based application submission verified.
+- Browser-based approval and rejection verified.
+- Existing PostgreSQL application records preserved.
+
+### Release Build Verification
+
+| Verification                  | Result  |
+| ----------------------------- | ------- |
+| Maven clean verify            | Passed  |
+| Backend version               | 1.0.0   |
+| Executable JAR generation     | Passed  |
+| Angular production build      | Passed  |
+| Docker Compose configuration  | Passed  |
+| Backend Docker image build    | Passed  |
+| Frontend Docker image build   | Passed  |
+| PostgreSQL regression testing | Passed  |
+| Backend health endpoint       | UP      |
+| Frontend HTTP response        | 200     |
+| Prometheus backend target     | UP      |
+| Grafana database health       | OK      |
+| All five Docker services      | Running |
+
+Frontend, Prometheus and Grafana endpoint checks were completed during release preparation. Backend health was checked again after rebuilding version 1.0.0.
+
+The updated Angular production build produced an initial bundle of approximately 255.98 kB, with an estimated transfer size of 72.24 kB.
+
+## API
 
 All application and reference endpoints require an authenticated session.
 
-Login uses form-urlencoded requests. Application mutations use JSON.
+Login is form-urlencoded. Application mutations use JSON.
 
-Obtain a CSRF token from `GET /api/csrf` and use the returned header name and token for POST requests.
+Obtain a CSRF token from `GET /api/csrf` and include the returned header name and token in POST requests.
 
-Obtain a fresh CSRF token after authentication.
-
-The Angular frontend handles authentication cookies and CSRF tokens automatically.
+Obtain a fresh CSRF token after login. The Angular UI handles this automatically.
 
 ### API Endpoints
 
-| HTTP | Path                                            | Access / response                                    |
-| ---- | ----------------------------------------------- | ---------------------------------------------------- |
-| GET  | /api/csrf                                       | Public; returns CSRF token information               |
-| POST | /api/login                                      | Public with CSRF; form username/password; 204 or 401 |
-| POST | /api/logout                                     | Authenticated session with CSRF; 204                 |
-| GET  | /api/me                                         | Both roles; username and roles                       |
-| GET  | /api/categories                                 | Both roles; category ID/name array                   |
-| GET  | /api/categories/{id}/cost-centers               | Both roles; cost center ID/name array                |
-| POST | /api/applications                               | REQUESTER; 201 and Location header                   |
-| GET  | /api/applications?status=PENDING&page=0&size=10 | Both roles; paginated scoped content                 |
-| GET  | /api/applications/{id}                          | Both roles; application detail and decision history  |
-| POST | /api/applications/{id}/decisions                | APPROVER; 200 and updated application detail         |
-| GET  | /actuator/health                                | Public; basic application health                     |
-| GET  | /actuator/prometheus                            | Public; operational and business metrics             |
+| HTTP | Path                                | Access / Response                    |
+| ---- | ----------------------------------- | ------------------------------------ |
+| GET  | `/api/csrf`                         | Public; CSRF token                   |
+| POST | `/api/login`                        | Public with CSRF; 204 or 401         |
+| POST | `/api/logout`                       | Authenticated with CSRF; 204         |
+| GET  | `/api/me`                           | Both roles; username and roles       |
+| GET  | `/api/categories`                   | Both roles; category references      |
+| GET  | `/api/categories/{id}/cost-centers` | Both roles; cost center references   |
+| POST | `/api/applications`                 | REQUESTER; 201 and Location          |
+| GET  | `/api/applications`                 | Both roles; scoped paginated content |
+| GET  | `/api/applications/{id}`            | Both roles; detail and history       |
+| POST | `/api/applications/{id}/decisions`  | APPROVER; updated application        |
+| GET  | `/actuator/health`                  | Public; basic health status          |
+| GET  | `/actuator/prometheus`              | Public; monitoring metrics           |
 
 Requesters can access only their own investment applications. Approvers can access all applications.
-
-The public Actuator endpoints are intended for the local demonstration environment.
 
 ### Create Application Example
 
@@ -437,14 +425,14 @@ The public Actuator endpoints are intended for the local demonstration environme
 }
 ```
 
-Fetch reference data before creating an application. The example IDs are illustrative.
+Fetch reference data before submitting an application. The IDs above are illustrative.
 
 ### Approve Application Example
 
 ```json
 {
   "decision": "APPROVE",
-  "comment": "Reviewed and approved"
+  "comment": "Reviewed"
 }
 ```
 
@@ -453,37 +441,43 @@ Fetch reference data before creating an application. The example IDs are illustr
 ```json
 {
   "decision": "REJECT",
-  "comment": "Insufficient business justification"
+  "comment": "Budget not available"
 }
 ```
 
 ### Pagination
 
-- Page numbers are zero-based.
-- Page size ranges from 1 to 100.
+Example:
+
+```text
+GET /api/applications?status=PENDING&page=0&size=10
+```
+
+- Pages are zero-based.
 - Default page size is 10.
-- Applications are sorted newest first with an ID tie-breaker.
-- List responses include content, page, size, totalElements and totalPages.
+- Supported page size is 1–100.
+- Results are sorted newest first with an ID tie-breaker.
+- List responses contain content, page, size, totalElements and totalPages.
 - Decision history is populated in detail and mutation responses only.
 
 ### HTTP Response Codes
 
-| Status | Description                                            |
-| ------ | ------------------------------------------------------ |
-| 200    | Successful request                                     |
-| 201    | Application created                                    |
-| 204    | Successful login or logout                             |
-| 400    | Invalid input or validation failure                    |
-| 401    | Authentication required or invalid credentials         |
-| 403    | Access forbidden                                       |
-| 404    | Resource missing or hidden from the authenticated user |
-| 409    | Duplicate decision or finalized application conflict   |
+| Status | Meaning                                     |
+| ------ | ------------------------------------------- |
+| 200    | Successful request                          |
+| 201    | Application created                         |
+| 204    | Successful login or logout                  |
+| 400    | Invalid input                               |
+| 401    | Unauthenticated request                     |
+| 403    | Forbidden operation or invalid CSRF token   |
+| 404    | Missing or inaccessible resource            |
+| 409    | Duplicate decision or finalized application |
 
-Domain and validation errors use ProblemDetail responses. Some framework and security errors may return generic response bodies.
+Domain and validation errors use ProblemDetail. Some framework and security errors may have generic response bodies.
 
-## Example PowerShell API Walkthrough
+### Example PowerShell API Walkthrough
 
-### Authenticate and Create an Application
+Authenticate and create an investment application:
 
 ```powershell
 $base = "http://localhost:8085"
@@ -497,15 +491,11 @@ Invoke-RestMethod "$base/api/login" -Method Post -WebSession $s `
 
 $csrf = Invoke-RestMethod "$base/api/csrf" -WebSession $s
 
-$category = (
-    Invoke-RestMethod "$base/api/categories" -WebSession $s |
+$category = Invoke-RestMethod "$base/api/categories" -WebSession $s |
     Where-Object name -eq IT
-)
 
-$center = (
-    Invoke-RestMethod "$base/api/categories/$($category.id)/cost-centers" -WebSession $s |
+$center = Invoke-RestMethod "$base/api/categories/$($category.id)/cost-centers" -WebSession $s |
     Select-Object -First 1
-)
 
 $body = @{
     title = "Laptops"
@@ -528,7 +518,7 @@ $ia
 Invoke-RestMethod "$base/api/applications/$($ia.id)" -WebSession $s
 ```
 
-### Approve Using Separate Authenticated Sessions
+Approve using separate authenticated sessions:
 
 ```powershell
 foreach ($approver in @("approver1", "approver2")) {
@@ -553,152 +543,189 @@ foreach ($approver in @("approver1", "approver2")) {
 }
 ```
 
-The first response should be PENDING and the second APPROVED.
+The two application responses should be PENDING and APPROVED respectively.
 
 ## Design Decisions and Assumptions
 
 ### Modular Monolith
 
-The application uses a single backend process with controllers, domain objects, services, repositories and transactional event listeners.
+One backend process contains REST controllers, domain objects, application services, repositories, security configuration, transactional event listeners and metric instrumentation.
 
-The core business workflow does not require distributed application services.
+Distributed application infrastructure is not required for this workflow.
 
 ### Money and Approval Policy
 
-Investment amounts use BigDecimal with a maximum of 10 integer digits and 2 fractional digits.
+Investment amounts use BigDecimal.
 
-Amounts must be positive.
+Amounts must be positive, with at most 10 integer digits and 2 fractional digits.
 
-Every started 1,000 currency units requires a distinct approval.
+Supported currencies:
 
-The calculated approval threshold is persisted at application creation.
+- EUR
+- USD
+- GBP
+
+Amounts are compared as entered. Foreign exchange conversion is not implemented.
+
+Every started 1,000 currency units requires one distinct approval.
+
+| Investment amount | Required approvals |
+| ----------------: | -----------------: |
+|              0.01 |                  1 |
+|            500.00 |                  1 |
+|          1,000.00 |                  1 |
+|          1,000.01 |                  2 |
+|          2,000.00 |                  2 |
+|          2,000.01 |                  3 |
+|          3,000.01 |                  4 |
+|          4,000.01 |                  5 |
+
+The required approval count is calculated and persisted when an application is created.
 
 ### Category and Cost Center
 
-Reference data is populated using Flyway.
+Reference data is populated by Flyway.
 
-Both category and cost center IDs are required when submitting an application.
+Both category and cost center IDs are required on submission. The application service validates their relationship.
 
-The application service validates their relationship.
+Only the cost center is stored with the application. The category is derived through its relationship.
 
-Only the cost center is stored directly in the application; the category is derived through the relationship.
-
-Reference data is treated as immutable in the demonstration.
+Reference data is treated as immutable in the demo.
 
 ### Identity and Authorization
 
-- Two application roles: REQUESTER and APPROVER.
-- In-memory demo users with BCrypt password encoding.
+- Two roles: REQUESTER and APPROVER.
+- In-memory users with BCrypt password encoding.
 - Session-cookie form authentication.
 - CSRF protection, including login and logout.
 - Same-origin frontend API proxy.
-- HTTP-only session cookies.
+- HTTP-only session cookie.
 - SameSite=Lax cookie configuration.
-- Server-side authorization enforcement.
-- User identity obtained from the authenticated principal, never the request body.
+- Requesters create and access only their own applications.
+- Approvers access all applications but cannot create applications.
+- Approvers cannot decide their own applications.
+- User identity is obtained from the authenticated principal.
+- Backend authorization is authoritative.
+- UI visibility restrictions are a convenience, not a security boundary.
 
 Public endpoints include login, CSRF, basic health and Prometheus metrics.
 
-The application uses local HTTP for demonstration. Configure HTTPS and `COOKIE_SECURE=true` for a suitable production deployment.
+Local HTTP and demo credentials are intended only for local evaluation.
+
+For an HTTPS deployment, secure cookie configuration and additional security hardening are required.
 
 ### Finality
 
-Applications transition from PENDING to APPROVED when the required number of distinct approvals is reached.
+| Status   | Description                                     |
+| -------- | ----------------------------------------------- |
+| PENDING  | Awaiting sufficient approvals                   |
+| APPROVED | Required number of distinct approvals reached   |
+| REJECTED | An authorized approver rejected the application |
 
-Any rejection transitions a pending application to REJECTED.
+A pending application becomes APPROVED after sufficient distinct approvals or REJECTED after any rejection.
 
-Finalized applications cannot be reopened, edited or receive additional decisions.
+Each approver can submit only one immutable decision per application.
+
+Finalized applications cannot receive additional decisions.
+
+Application editing, withdrawal and reopening are not supported.
+
+The demo contains four approver accounts. Applications requiring more than four distinct approvals cannot reach APPROVED status using the supplied accounts alone.
 
 ### Concurrency
 
-Decision processing uses a transactional pessimistic write lock on the investment application row.
+Transactional decision processing uses a pessimistic write lock on the investment application row.
 
-Concurrent requests are serialized at the application row level.
+Concurrent decisions are serialized through database locking.
 
-The subsequent transaction observes the committed application state.
+The second concurrent request sees the committed application state.
 
-A database uniqueness constraint independently protects against duplicate decisions by the same approver.
+A database uniqueness constraint independently prevents duplicate decisions by the same approver.
 
 ### Transactional Events
 
-An immutable FinalizedEvent is published when an application transitions to APPROVED or REJECTED.
+An immutable FinalizedEvent is published when an application transitions to a terminal state.
 
-A transactional event listener processes the event after successful transaction commit.
+A TransactionalEventListener handles the event after successful transaction commit.
 
-The notification listener produces a structured finalization log.
+The notification listener demonstrates the integration boundary through structured logging.
 
-The current implementation does not include a message broker, durable event queue, retry mechanism or exactly-once delivery guarantee across application crashes.
+Business metric recording also uses transaction-bound events.
 
-A transactional outbox with retry and idempotent consumers would be an appropriate production extension.
+The implementation does not provide a durable event queue, retry mechanism or exactly-once delivery across application crashes.
+
+A transactional outbox with retry and idempotent consumers is a potential production extension.
 
 ### Persistence
 
-PostgreSQL, Spring Data JPA, Hibernate and Flyway provide persistence and schema management.
+PostgreSQL is the primary database.
 
-Explicit DTOs are used instead of direct entity serialization.
+Spring Data JPA and Hibernate provide persistence.
+
+Flyway manages database migrations.
+
+Hibernate validates the schema instead of automatically generating it.
+
+Explicit DTOs prevent direct entity serialization.
 
 Stable pagination and omission of decision history from list responses reduce response payloads.
 
-The current mapping performs additional reference and count queries for list items. Aggregate projections or joined fetching could improve performance at larger workloads.
+Additional reference and count queries during list mapping are acceptable for the demonstration workload but may require optimization for larger datasets.
+
+### Database Design
+
+| Table                  | Purpose                                    |
+| ---------------------- | ------------------------------------------ |
+| category               | Investment categories                      |
+| cost_center            | Cost centers associated with categories    |
+| investment_application | Investment requests and approval status    |
+| decision               | Immutable approval and rejection decisions |
+| flyway_schema_history  | Database migration history                 |
+
+Database migrations:
+
+```text
+backend/src/main/resources/db/migration/
+├── V1__schema.sql
+└── V2__reference_data.sql
+```
+
+- `V1__schema.sql`: Creates the database schema, constraints and indexes.
+- `V2__reference_data.sql`: Inserts initial categories and cost centers.
+
+Reference data:
+
+| Category   | Cost center    |
+| ---------- | -------------- |
+| IT         | Infrastructure |
+| IT         | Software       |
+| Operations | Facilities     |
+| People     | Training       |
 
 ### Observability
 
-The application integrates Spring Boot Actuator, Micrometer, Prometheus and Grafana.
+Spring Boot Actuator exposes application health and Prometheus metrics.
 
-Operational metrics include CPU, JVM memory, HTTP requests, response times, application uptime and database connection pool usage.
+Micrometer provides operational and custom business instrumentation.
 
-Business metrics are recorded through transactional event listeners.
+Prometheus collects metrics and evaluates alerting rules.
 
-Five Prometheus alerting rules monitor availability and operational conditions.
+Grafana visualizes application performance and business activity.
 
-Structured finalization logs provide additional workflow visibility.
+Finalization events are logged using structured key/value messages.
 
-Application titles, descriptions, comments, passwords and authentication tokens should not be logged.
+Application titles, descriptions, comments, passwords and authentication tokens should not be included in operational logs.
 
 ## Observability and Monitoring
 
-The Investment Approval Service includes an integrated observability stack for application health, infrastructure performance and business workflow monitoring.
-
-### Observability Architecture
-
-```text
-Angular Frontend
-       |
-       v
-Spring Boot Backend ------> PostgreSQL
-       |
-       v
-Actuator / Micrometer
-       ^
-       | HTTP metrics scrape every 15 seconds
-       |
-Prometheus
-       ^
-       | PromQL queries
-       |
-Grafana Dashboards
-```
-
-Micrometer instruments the Spring Boot application and exposes operational and business metrics through the Actuator Prometheus endpoint.
-
-Prometheus scrapes and stores these metrics every 15 seconds.
-
-Grafana queries Prometheus and provides automatically provisioned dashboards.
-
-Prometheus also evaluates alerting rules every 15 seconds.
-
 ### Monitoring Stack
 
-| Component                      | Technology                |
-| ------------------------------ | ------------------------- |
-| Application instrumentation    | Micrometer                |
-| Metrics exposure               | Spring Boot Actuator      |
-| Metrics collection and storage | Prometheus 3.5.0          |
-| Metrics query language         | PromQL                    |
-| Visualization                  | Grafana 12.1.1            |
-| Alert evaluation               | Prometheus alerting rules |
-| Deployment                     | Docker Compose            |
-| Monitoring persistence         | Docker named volumes      |
+| Component            | Responsibility                           |
+| -------------------- | ---------------------------------------- |
+| Spring Boot Actuator | Health and metrics exposure              |
+| Micrometer           | Operational and business instrumentation |
+| Prometheus           | Metric collection and alert evaluation   |
+| Grafana              | Dashboard visualization                  |
 
 ### Prometheus Access
 
@@ -706,76 +733,56 @@ Open:
 
 http://localhost:9091
 
-View monitored targets:
+Targets:
 
 http://localhost:9091/targets
 
-The investment approval backend is monitored using:
+Alerts:
+
+http://localhost:9091/alerts
+
+The backend is scraped through its internal Docker network endpoint:
 
 ```text
-Job: investment-approval-service
-Target: backend:8080
-Metrics path: /actuator/prometheus
-Scrape interval: 15 seconds
-Evaluation interval: 15 seconds
+backend:8080/actuator/prometheus
 ```
 
-The expected target state is UP.
+The Prometheus job name is:
+
+```text
+investment-approval-service
+```
 
 ### Example PromQL Queries
 
-Application availability:
+Backend availability:
 
 ```promql
 up{job="investment-approval-service"}
 ```
 
-Backend CPU usage percentage:
+HTTP request rate:
 
 ```promql
-process_cpu_usage{job="investment-approval-service"} * 100
+sum(rate(http_server_requests_seconds_count[5m]))
 ```
 
-JVM memory usage:
+JVM heap usage:
 
 ```promql
-sum by (area) (
-  jvm_memory_used_bytes{job="investment-approval-service"}
-)
+sum(jvm_memory_used_bytes{area="heap"})
+```
+
+Process CPU usage:
+
+```promql
+process_cpu_usage
 ```
 
 Active database connections:
 
 ```promql
-hikaricp_connections_active{job="investment-approval-service"}
-```
-
-Submitted investment applications:
-
-```promql
-investment_applications_submitted_total{job="investment-approval-service"}
-```
-
-Approved investment applications:
-
-```promql
-investment_applications_approved_total{job="investment-approval-service"}
-```
-
-Rejected investment applications:
-
-```promql
-investment_applications_rejected_total{job="investment-approval-service"}
-```
-
-Average application processing duration:
-
-```promql
-investment_applications_processing_seconds_sum{job="investment-approval-service"}
-/
-(
-  investment_applications_processing_seconds_count{job="investment-approval-service"} > 0
-)
+hikaricp_connections_active
 ```
 
 ### Grafana Access
@@ -784,295 +791,99 @@ Open:
 
 http://localhost:3001
 
-Default local demonstration credentials:
+The Prometheus data source and investment approval dashboard are provisioned automatically.
 
-| Field    | Value                  |
-| -------- | ---------------------- |
-| Username | admin                  |
-| Password | local-grafana-password |
-
-The initial administrator password can be overridden using the `GRAFANA_PASSWORD` environment variable before Grafana initializes its persistent database.
-
-Changing the environment variable does not automatically reset an existing administrator password stored in the Grafana volume.
-
-The Prometheus data source and Investment Approval Service dashboard are automatically provisioned.
-
-Direct dashboard access:
-
-http://localhost:3001/d/investment-approval
-
-### Grafana Dashboard Panels
-
-The dashboard contains 14 operational and business monitoring panels.
-
-| No. | Panel                               | Category       |
-| --: | ----------------------------------- | -------------- |
-|   1 | Application Availability            | Availability   |
-|   2 | Process CPU Usage                   | Infrastructure |
-|   3 | Application Uptime                  | Availability   |
-|   4 | JVM Memory Usage                    | JVM            |
-|   5 | Database Connection Pool            | Database       |
-|   6 | HTTP Request Rate                   | API            |
-|   7 | HTTP Average Response Time          | API            |
-|   8 | HTTP 5xx Error Rate                 | API            |
-|   9 | JVM Live Threads                    | JVM            |
-|  10 | Submitted Applications              | Business       |
-|  11 | Approved Applications               | Business       |
-|  12 | Rejected Applications               | Business       |
-|  13 | Recorded Decisions                  | Business       |
-|  14 | Average Application Processing Time | Business       |
-
-The dashboard refreshes every 15 seconds.
+The dashboard contains 14 panels covering operational and business metrics.
 
 ### Custom Business Metrics
 
-| Prometheus metric                                  | Description                                                         |
-| -------------------------------------------------- | ------------------------------------------------------------------- |
-| `investment_applications_submitted_total`          | Successfully submitted applications                                 |
-| `investment_applications_approved_total`           | Applications finalized as approved                                  |
-| `investment_applications_rejected_total`           | Applications finalized as rejected                                  |
-| `investment_decisions_recorded_total`              | Successfully recorded approval and rejection decisions              |
-| `investment_applications_processing_seconds_count` | Number of measured application finalizations                        |
-| `investment_applications_processing_seconds_sum`   | Total measured application processing duration                      |
-| `investment_applications_processing_seconds_max`   | Maximum processing duration within the configured timer time window |
+The application records:
 
-Business metrics are implemented using Micrometer counters and a timer.
+| Business metric        | Purpose                                                 |
+| ---------------------- | ------------------------------------------------------- |
+| Submitted applications | Counts successful submissions                           |
+| Approved applications  | Counts approved finalizations                           |
+| Rejected applications  | Counts rejected finalizations                           |
+| Recorded decisions     | Counts successful approval and rejection decisions      |
+| Processing duration    | Measures time from application creation to finalization |
 
-Transactional event listeners record metrics after successful database transaction commits.
+Business metrics are recorded through transaction-bound application events.
 
-The application processing timer measures the elapsed time between application submission and finalization, including human approval waiting time.
-
-Business counters represent activity since backend startup rather than lifetime database totals.
-
-The average processing duration is undefined until at least one application finalization has been recorded.
+Counters represent activity since backend startup rather than lifetime database totals.
 
 ### Prometheus Alerting Rules
 
-The application includes five alerting rules.
+Five alerting rules are configured.
 
-| Alert                           | Condition                                               | Duration  | Severity |
-| ------------------------------- | ------------------------------------------------------- | --------- | -------- |
-| InvestmentApprovalServiceDown   | Backend scrape fails                                    | 1 minute  | Critical |
-| HighProcessCpuUsage             | CPU usage exceeds 80%                                   | 2 minutes | Warning  |
-| HighJvmHeapUsage                | JVM heap usage exceeds 85% of reported maximum capacity | 2 minutes | Warning  |
-| DatabaseConnectionPoolExhausted | All pool connections are active                         | 1 minute  | Critical |
-| HighHttpServerErrorRate         | HTTP 5xx ratio exceeds 5%                               | 2 minutes | Warning  |
+The rules cover application availability and operational conditions.
 
-Alert states can be inspected at:
-
-http://localhost:9091/alerts
-
-### Monitoring Configuration
+The critical availability alert is:
 
 ```text
-monitoring/
-├── prometheus/
-│   ├── prometheus.yml
-│   └── alert-rules.yml
-└── grafana/
-    ├── dashboards/
-    │   └── investment-approval.json
-    └── provisioning/
-        ├── dashboards/
-        │   └── dashboards.yml
-        └── datasources/
-            └── prometheus.yml
+InvestmentApprovalServiceDown
 ```
 
-The configuration files are mounted into their corresponding monitoring containers.
+All five rules passed configuration validation.
 
-Grafana automatically provisions the Prometheus data source and dashboard from the repository configuration.
+Only the availability alert underwent deliberate failure and recovery testing.
 
 ### Validate Prometheus Configuration
 
+From the repository root:
+
 ```powershell
-docker compose config --quiet
-
 docker compose exec prometheus /bin/promtool check config /etc/prometheus/prometheus.yml
-
-docker compose exec prometheus /bin/promtool check rules /etc/prometheus/alert-rules.yml
 ```
 
-Expected results:
-
-- Valid Prometheus configuration.
-- One alerting rule file.
-- Five successfully validated alerting rules.
-
 ### Test Availability Alert
-
-This procedure deliberately interrupts the local backend service.
-
-Do not perform this test against a production deployment.
 
 Stop the backend:
 
 ```powershell
 docker compose stop backend
-
-Start-Sleep -Seconds 100
 ```
 
-Open the Prometheus alerts page.
+Wait for Prometheus to evaluate the availability alert.
 
-Expected result:
+Inspect:
 
-```text
-InvestmentApprovalServiceDown
-State: FIRING
-Severity: critical
-```
+http://localhost:9091/alerts
 
-Restore the backend:
+Restart the backend:
 
 ```powershell
 docker compose start backend
+```
 
-Start-Sleep -Seconds 60
+Wait for Spring Boot initialization, then verify health:
 
+```powershell
 Invoke-RestMethod http://localhost:8085/actuator/health
-
-docker compose ps
 ```
 
-Expected result:
-
-- Backend health returns UP.
-- The availability alert automatically returns to inactive after subsequent evaluations.
-- All five Docker services are running.
-- Existing PostgreSQL records remain stored in the database volume.
-
-Restarting the backend resets its in-memory business counters.
-
-## Docker Compose Deployment
-
-The complete deployment consists of five services.
-
-| Service    | Responsibility                                   |
-| ---------- | ------------------------------------------------ |
-| db         | PostgreSQL database                              |
-| backend    | Spring Boot application                          |
-| frontend   | Angular application served by Nginx              |
-| prometheus | Metrics collection, storage and alert evaluation |
-| grafana    | Operational and business monitoring dashboards   |
-
-### Persistent Volumes
-
-| Volume          | Purpose                                        |
-| --------------- | ---------------------------------------------- |
-| investment-data | PostgreSQL database persistence                |
-| prometheus-data | Prometheus time-series data persistence        |
-| grafana-data    | Grafana configuration and database persistence |
-
-### Start the Complete Stack
-
-```powershell
-docker compose up --build -d
-
-docker compose ps
-```
-
-### View Service Logs
-
-```powershell
-docker compose logs backend
-
-docker compose logs db
-
-docker compose logs prometheus
-
-docker compose logs grafana
-```
-
-### Environment Variables
-
-| Variable         | Purpose                                | Default demonstration value                  |
-| ---------------- | -------------------------------------- | -------------------------------------------- |
-| DB_URL           | Backend database JDBC URL              | jdbc:postgresql://localhost:5434/investments |
-| DB_USER          | Backend database username              | investment                                   |
-| DB_PASSWORD      | Database password                      | local-db-password                            |
-| DEMO_PASSWORD    | Demo application user password         | local-demo-password                          |
-| SERVER_PORT      | Backend HTTP port                      | 8085 for local development                   |
-| COOKIE_SECURE    | Secure session cookie configuration    | false                                        |
-| GRAFANA_PASSWORD | Initial Grafana administrator password | local-grafana-password                       |
-
-Docker Compose configures the backend to use the internal database address `db:5432` and internal HTTP port 8080.
-
-All default credentials are intended for local demonstration only.
-
-## Implementation Verification
-
-Core application acceptance verification was completed on 22 December 2026.
-
-Observability implementation and alert recovery verification were completed on 24 December 2026.
-
-### Backend Test Results
-
-The current automated test suite contains 16 JUnit test executions.
-
-| Test category              | Executions |
-| -------------------------- | ---------: |
-| Approval policy unit tests |          7 |
-| Workflow integration tests |          7 |
-| Spring Boot context test   |          1 |
-| Business metrics unit test |          1 |
-| Total                      |         16 |
-
-Verified test results:
-
-| Test environment                       | Executions passed | Failures | Errors |
-| -------------------------------------- | ----------------: | -------: | -----: |
-| H2 - core implementation               |                15 |        0 |      0 |
-| PostgreSQL 17.11 - core implementation |                15 |        0 |      0 |
-| H2 - observability extension           |                16 |        0 |      0 |
-
-The final PostgreSQL execution of the expanded 16-test suite is a remaining acceptance verification step.
-
-The business metrics unit test uses a SimpleMeterRegistry to verify counters and processing duration recording.
-
-### Core Application Verification
-
-- Java 21 and Spring Boot 3.5.8 verified.
-- PostgreSQL 17.11 verified.
-- Both Flyway migrations successfully applied and validated.
-- PostgreSQL workflow tests executed against an isolated test database.
-- Approval policy boundary conditions verified.
-- Approval and rejection workflows verified.
-- Concurrent decision processing verified.
-- Approval and rejection finalization events verified.
-- Angular TypeScript validation passed.
-- Angular production build passed.
-- Previously measured Angular initial production bundle size: 254.20 kB.
-- Browser-based investment submission and approval workflow verified.
-- Browser-based rejection workflow verified.
-- Docker Compose deployment verified.
-- Existing PostgreSQL application records preserved.
-- Backend Actuator health endpoint returned UP.
+Prometheus should resume scraping and the availability alert should resolve automatically.
 
 ### Observability Verification Results
 
-The following monitoring capabilities were successfully verified:
-
-| Verification                                  | Result |
-| --------------------------------------------- | ------ |
-| Actuator Prometheus metrics endpoint          | Passed |
-| Micrometer operational metrics                | Passed |
-| Prometheus backend target scraping            | Passed |
-| Grafana health endpoint                       | Passed |
-| Automatic Prometheus data source provisioning | Passed |
-| Automatic dashboard provisioning              | Passed |
-| All 14 Grafana dashboard panels loaded        | Passed |
-| Business submission counter                   | Passed |
-| Business approval counter                     | Passed |
-| Business rejection counter                    | Passed |
-| Business decision counter                     | Passed |
-| Business processing duration metric           | Passed |
-| Five Prometheus alerting rules validated      | Passed |
-| Backend shutdown detection                    | Passed |
-| Critical availability alert firing            | Passed |
-| Backend restart and health recovery           | Passed |
-| Automatic availability alert resolution       | Passed |
-| Five Docker services running after recovery   | Passed |
+| Verification                            | Result |
+| --------------------------------------- | ------ |
+| Actuator Prometheus endpoint            | Passed |
+| Micrometer operational metrics          | Passed |
+| Prometheus backend scraping             | Passed |
+| Grafana health endpoint                 | Passed |
+| Automatic data source provisioning      | Passed |
+| Automatic dashboard provisioning        | Passed |
+| All 14 dashboard panels loaded          | Passed |
+| Submission counter                      | Passed |
+| Approval counter                        | Passed |
+| Rejection counter                       | Passed |
+| Decision counter                        | Passed |
+| Processing duration metric              | Passed |
+| Five alerting rules validated           | Passed |
+| Backend shutdown detection              | Passed |
+| Critical availability alert firing      | Passed |
+| Backend restart and recovery            | Passed |
+| Automatic availability alert resolution | Passed |
 
 ### Observed Business Metrics
 
@@ -1088,49 +899,81 @@ The following values were recorded during manual observability workflow testing.
 | Total processing duration          |  95.39 seconds |
 | Average processing duration        |  47.70 seconds |
 
-The processing duration was calculated from the Prometheus timer metrics.
+These values describe the verification session and are not permanent database totals.
 
-The observed values describe the verification session and are not permanent database totals.
+## Docker Compose Deployment
 
-### Alert Failure and Recovery Verification
+The deployment consists of five services:
 
-The availability alert was verified by deliberately stopping the backend container.
+- PostgreSQL.
+- Spring Boot backend.
+- Angular frontend served by Nginx.
+- Prometheus.
+- Grafana.
 
-Prometheus detected the unavailable backend and transitioned the InvestmentApprovalServiceDown alert to FIRING with critical severity.
+The backend uses a Java 21 runtime and runs as a non-root user.
 
-After restarting the backend:
+The frontend uses a multi-stage Docker build and serves the compiled Angular application through Nginx.
 
-- The Actuator health endpoint returned UP.
-- Prometheus resumed successful backend scraping.
-- The availability alert automatically resolved.
-- All five configured alerts returned to inactive.
-- All five Docker Compose services were running.
+### Persistent Volumes
 
-The remaining four alerting rules passed configuration validation but were not deliberately triggered through simulated operational failures.
+Named volumes preserve:
 
-### Final Infrastructure Verification Commands
+- PostgreSQL application data.
+- Prometheus monitoring data.
+- Grafana configuration and stored data.
+
+### Start the Complete Stack
 
 ```powershell
 docker compose config --quiet
 
+docker compose up -d --build
+
 docker compose ps
-
-Invoke-RestMethod http://localhost:8085/actuator/health
-
-Invoke-RestMethod http://localhost:3001/api/health
-
-docker compose exec prometheus /bin/promtool check config /etc/prometheus/prometheus.yml
 ```
 
-Verify the Prometheus target:
+### View Service Logs
 
 ```powershell
-$result = Invoke-RestMethod 'http://localhost:9091/api/v1/query?query=up%7Bjob%3D%22investment-approval-service%22%7D'
+docker compose logs backend
+
+docker compose logs frontend
+
+docker compose logs prometheus
+
+docker compose logs grafana
+```
+
+### Final Infrastructure Verification
+
+Verify backend health:
+
+```powershell
+Invoke-RestMethod http://localhost:8085/actuator/health
+```
+
+Verify frontend availability:
+
+```powershell
+(Invoke-WebRequest -Uri http://localhost:4201 -UseBasicParsing).StatusCode
+```
+
+Verify Grafana health:
+
+```powershell
+Invoke-RestMethod http://localhost:3001/api/health
+```
+
+Verify Prometheus target availability:
+
+```powershell
+$result = Invoke-RestMethod 'http://localhost:9091/api/v1/query?query=up'
 
 $result.data.result | ConvertTo-Json -Depth 10
 ```
 
-Expected target metric value: `1`.
+Expected backend target metric value: `1`.
 
 Verify persisted investment applications:
 
@@ -1149,32 +992,80 @@ docker compose exec db psql -U investment -d investments -c "SELECT id, title, a
 - No foreign exchange conversion.
 - No application editing, withdrawal or reopening.
 - No durable notification delivery.
-- No production TLS or reverse proxy configuration.
+- No production TLS configuration.
 - No audit export functionality.
 - No frontend end-to-end automation.
 - No OpenAPI generator.
 - No production-grade secret management.
-- Additional database queries during list response mapping may require optimization for larger workloads.
+- Additional database queries during list mapping may require optimization.
 
 ### Observability Limitations
 
-- Business counters represent activity since backend startup rather than lifetime database totals.
 - Business counters reset when the backend restarts.
-- Prometheus historical metrics are stored separately from application business records.
-- Monitoring data persistence across container recreation has not undergone dedicated acceptance testing.
-- Alert thresholds are demonstration values and require production workload calibration.
-- Only the availability alert has undergone deliberate failure and recovery testing.
-- The HTTP error rate dashboard can display zero when matching error series are absent; application availability should be checked alongside it.
+- Business counters do not represent lifetime database totals.
+- Prometheus historical metrics are stored separately from business records.
+- Monitoring persistence across container recreation has not undergone dedicated acceptance testing.
+- Alert thresholds require production workload calibration.
+- Only the availability alert underwent deliberate failure and recovery testing.
+- The HTTP error rate dashboard can display zero when matching error series are absent.
 - Dedicated transaction rollback metric testing has not been performed.
-- Transactional event listeners do not provide durable or exactly-once metric recording across application crashes.
+- Transactional event listeners do not guarantee durable or exactly-once recording across crashes.
 - Alertmanager and external notification delivery are not configured.
-- Distributed tracing is outside the current implementation scope.
-- Centralized log aggregation is outside the current implementation scope.
-- Public monitoring endpoints and default credentials are intended for local demonstration.
+- Distributed tracing is not implemented.
+- Centralized log aggregation is not implemented.
+
+### Dependency Security Verification
+
+Angular dependencies were updated during release preparation.
+
+| Component             | Previous version | Updated version |
+| --------------------- | ---------------- | --------------- |
+| Angular framework     | 20.3.0           | 20.3.36         |
+| Angular CLI           | 20.3.0           | 20.3.43         |
+| Angular build tooling | 20.3.0           | 20.3.43         |
+
+The npm dependency audit results recorded on 26 December 2026 were:
+
+| Audit scope                       | Reported vulnerabilities |
+| --------------------------------- | -----------------------: |
+| Initial full dependency audit     |                       44 |
+| Final full dependency audit       |                       19 |
+| Final production dependency audit |                        0 |
+
+Remaining development and build dependency findings:
+
+| Severity | Count |
+| -------- | ----: |
+| Moderate |    12 |
+| High     |     5 |
+| Critical |     2 |
+| Total    |    19 |
+
+Angular 20 was retained for compatibility with the reference implementation.
+
+Forced breaking dependency upgrades were avoided.
+
+The production dependency audit reported no known vulnerabilities within its scope at the time of verification. This does not constitute a complete application or container security assessment.
+
+Development and build dependency findings remain unresolved and require remediation before production use.
+
+The Angular development server must not be exposed publicly.
+
+Use trusted build environments and retain package-lock.json for reproducible npm installation.
+
+Audit commands:
+
+```powershell
+cd frontend
+
+npm audit --omit=dev
+
+npm audit
+```
 
 ### Potential Production Extensions
 
-- External identity provider integration using OAuth 2.0 or OpenID Connect.
+- OAuth 2.0 or OpenID Connect integration.
 - Dynamic approver assignment and capacity management.
 - Transactional outbox and durable event delivery.
 - OpenAPI documentation.
@@ -1182,18 +1073,43 @@ docker compose exec db psql -U investment -d investments -c "SELECT id, title, a
 - CI/CD pipeline.
 - Production secret management.
 - HTTPS and secure monitoring access.
+- Dependency and container vulnerability scanning.
 - Alertmanager integration.
-- Email or Slack alert notifications.
+- External alert notifications.
 - Distributed tracing using OpenTelemetry.
-- Centralized log aggregation using Grafana Loki.
+- Centralized log aggregation.
 - Service-level objectives and error budget monitoring.
 - Load testing and performance optimization.
 
+### Release Scope
+
+Version 1.0.0 is a functionally verified local demonstration release.
+
+It is not a production-certified deployment.
+
+Demo credentials, local HTTP configuration, public monitoring endpoints and unresolved development dependency findings require further security hardening before production use.
+
 ## AI Usage
 
-ChatGPT assisted with architecture, implementation, testing, documentation and troubleshooting.
+ChatGPT assisted with architecture, application implementation, testing, security configuration, documentation, observability integration and troubleshooting.
 
-The implementation was developed through incremental Git commits, with local build, test and deployment verification performed on Windows.
+The implementation was developed through incremental Git commits.
+
+Local build, automated test and deployment verification were performed using Windows PowerShell, Java 21, Maven Wrapper, npm and Docker Desktop.
+
+Project-specific changes include:
+
+- Java package and Maven identifier customization.
+- Local deployment port configuration.
+- Maven Wrapper integration.
+- Prometheus and Grafana integration.
+- Custom business metric instrumentation.
+- Prometheus alerting configuration.
+- Dependency security updates.
+- Reference file organization and content alignment.
+- Version 1.0.0 release preparation and regression testing.
+
+The documented verification results reflect the recorded local execution results.
 
 ## References
 
@@ -1204,6 +1120,7 @@ The implementation was developed through incremental Git commits, with local bui
 - Spring Framework transaction-bound events: https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
 - Angular: https://angular.dev/
 - PostgreSQL: https://www.postgresql.org/docs/
+- Flyway: https://documentation.red-gate.com/flyway
 - Micrometer: https://docs.micrometer.io/micrometer/reference/
 - Prometheus: https://prometheus.io/docs/
 - Grafana: https://grafana.com/docs/grafana/latest/
