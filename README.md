@@ -383,6 +383,141 @@ Frontend, Prometheus and Grafana endpoint checks were completed during release p
 
 The updated Angular production build produced an initial bundle of approximately 255.98 kB, with an estimated transfer size of 72.24 kB.
 
+### Clean-Checkout Acceptance Verification
+
+Final acceptance testing was completed on 27 December 2026 using Windows PowerShell and Docker Desktop.
+
+Version 1.0.0 was cloned directly from GitHub into a separate directory and deployed using newly created isolated persistent volumes.
+
+| Release property | Verified value |
+| --- | --- |
+| Release version | 1.0.0 |
+| Git tag | v1.0.0 |
+| Release commit | 02f6d3c |
+| Working tree | Clean |
+| Docker build mode | No cache |
+| Docker build duration | 374.9 seconds |
+
+#### Infrastructure Verification
+
+| Verification | Result |
+| --- | --- |
+| GitHub release checkout | Passed |
+| Docker Compose configuration | Valid |
+| Backend image build without cache | Passed |
+| Frontend image build without cache | Passed |
+| Angular npm ci | Passed |
+| Angular production build | Passed |
+| Backend executable JAR | approval-service-1.0.0.jar |
+| PostgreSQL | Healthy |
+| Backend health endpoint | UP |
+| Frontend HTTP response | 200 |
+| Grafana database health | OK |
+| Prometheus backend target | 1 |
+| All five Docker services | Running |
+| Isolated persistent volumes | Three created |
+
+#### Functional Acceptance Verification
+
+Two investment applications were submitted through the Angular frontend using requester1.
+
+| ID | Application | Amount (EUR) | Required approvals | Actual approvals | Status |
+| --- | --- | ---: | ---: | ---: | --- |
+| 1 | Computers for the new office | 1000.01 | 2 | 2 | APPROVED |
+| 2 | Upgrading the SW in the company laptops | 1000.01 | 2 | 0 | REJECTED |
+
+Both approval and rejection workflows completed successfully.
+
+#### Persisted Decision History
+
+The following records were verified directly in PostgreSQL:
+
+| Application ID | Approver | Decision |
+| --- | --- | --- |
+| 1 | approver1 | APPROVE |
+| 1 | approver2 | APPROVE |
+| 2 | approver1 | REJECT |
+
+Exactly three decision records were present.
+
+The Angular frontend displayed both approval records with their respective timestamps.
+
+#### Finalization Event Verification
+
+The backend logs contained exactly two finalization events:
+
+- `ia_finalized applicationId=1 status=APPROVED requester=requester1`
+- `ia_finalized applicationId=2 status=REJECTED requester=requester1`
+
+Each finalized application produced exactly one observed finalization log entry.
+
+This verifies the expected behavior during the tested workflows, not durable exactly-once delivery across application crashes.
+
+#### Authentication and Access Control Verification
+
+| Verification | Result | Method |
+| --- | --- | --- |
+| Requester authentication | Passed | Browser |
+| Approver authentication | Passed | Browser |
+| Requester ownership isolation | Passed | Browser and automated tests |
+| Approver application visibility | Passed | Browser |
+| Approval counts | Passed | Browser and PostgreSQL |
+| Decision history | Passed | Browser and PostgreSQL |
+| Finalized application decision controls unavailable | Passed | Browser |
+| Duplicate decision prevention | Passed | Automated tests |
+| Backend role enforcement | Passed | Automated tests |
+| CSRF protection | Passed | Automated tests |
+| Concurrent finalization protection | Passed | Automated tests |
+
+The requester2 account displayed an empty application list while requester1 owned both applications.
+
+The approver1 account could view both applications and their final statuses.
+
+The approved application displayed its complete decision history without further approval or rejection controls.
+
+#### Original Deployment Restoration
+
+The isolated deployment was stopped without deleting its volumes.
+
+The original deployment was restarted successfully, with all five containers running and PostgreSQL healthy.
+
+The original database records were verified:
+
+| ID | Application | Amount (EUR) | Status |
+| --- | --- | ---: | --- |
+| 1 | Server Infrastructure Upgrade | 1500.00 | APPROVED |
+| 2 | Monitoring Approval Test | 500.00 | APPROVED |
+| 3 | Monitoring Rejection Test | 500.00 | REJECTED |
+
+All three original application records were preserved.
+
+#### Final Acceptance Checklist
+
+| Acceptance criterion | Result |
+| --- | --- |
+| Maven clean test on Windows | Passed |
+| PostgreSQL 16 integration testing | Passed: 16/16 |
+| PostgreSQL 17 integration testing | Passed: 16/16 |
+| Angular npm ci | Passed |
+| Angular npm run build | Passed |
+| Docker Compose deployment from clean checkout | Passed |
+| Authentication | Passed |
+| Approval workflow | Passed |
+| Rejection workflow | Passed |
+| Single finalization event per tested application | Passed |
+| Decision history | Passed |
+| Access controls | Passed |
+| README documentation and incremental Git history | Passed |
+
+**Acceptance checklist completion: 13/13 (100%).**
+
+No application source code, database schema, dependency or Docker configuration changes were required following clean-checkout acceptance testing.
+
+Version 1.0.0 and its original release tag remain unchanged.
+
+The acceptance results apply to the specified local demonstration requirements. The documented production security, dependency and observability limitations remain applicable.
+
+
 ## API
 
 All application and reference endpoints require an authenticated session.
