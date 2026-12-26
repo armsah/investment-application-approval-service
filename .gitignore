@@ -27,3 +27,13 @@ replay_pid*
 /frontend/node_modules/
 /frontend/dist/
 /frontend/.angular/
+
+# Additional exclusions
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+.idea/
+.vscode/
+*.iml
+.env
